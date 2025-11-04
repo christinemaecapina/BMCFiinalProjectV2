@@ -1,30 +1,62 @@
 import 'package:flutter/material.dart';
+
+// 1. Import the Firebase core package
 import 'package:firebase_core/firebase_core.dart';
-import 'package:digitalcomicsmanga_app/firebase_options.dart'; // Make sure this file exists in your project
+// 2. Import the auto-generated Firebase options file
+import 'firebase_options.dart';
+
+import 'package:flutter_native_splash/flutter_native_splash.dart';
+
 import 'package:digitalcomicsmanga_app/screens/auth_wrapper.dart';
 
-// 1. Initialize Firebase before running the app
+import 'package:digitalcomicsmanga_app/providers/cart_provider.dart'; // 1. ADD THIS
+import 'package:provider/provider.dart';
+
+
+
+
+
 void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+
+  // 1. Preserve the splash screen
+  WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
+
+  // 2. Initialize Firebase (from Module 1)
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-  runApp(const MyApp());
+
+  runApp(
+    ChangeNotifierProvider(
+      create: (context) => CartProvider(),
+
+      child: const MyApp(),
+    ),
+  );
+
+
+
+  // 4. Remove the splash screen after app is ready
+  FlutterNativeSplash.remove();
 }
 
+
 class MyApp extends StatelessWidget {
+  // ... (const MyApp)
   const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Smart Home Devices',
+      debugShowCheckedModeBanner: false,
+      title: 'Digital Comics and Manga Shop',
       theme: ThemeData(
-        primarySwatch: Colors.blue,
-        visualDensity: VisualDensity.adaptivePlatformDensity,
+        primarySwatch: Colors.deepPurple,
       ),
-      // 2. AuthWrapper handles navigation based on login status
-      home: const AuthWrapper(),
+      // 1. Change this line
+      home: const AuthWrapper(), // 2. Set LoginScreen as the home
     );
   }
 }
+

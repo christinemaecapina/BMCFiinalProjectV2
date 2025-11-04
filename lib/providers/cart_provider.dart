@@ -1,88 +1,67 @@
-import 'package:flutter/material.dart';
-import 'package:digitalcomicsmanga_app/models/cart_item.dart'; // Import your new model
+import 'package:flutter/foundation.dart';
+
+class CartItem {
+  final String id;       // The unique product ID
+  final String name;
+  final double price;
+  int quantity;        // Quantity can change, so it's not final
+
+  CartItem({
+    required this.id,
+    required this.name,
+    required this.price,
+    this.quantity = 1, // Default to 1 when added
+  });
+}
+
 
 class CartProvider with ChangeNotifier {
-  // A private map to hold cart items. Key: Product ID, Value: CartItem object
-  final Map<String, CartItem> _items = {};
 
-  // Getter to provide a read-only list of items to widgets
-  Map<String, CartItem> get items {
-    return {..._items};
-  }
+  // 2. This is the private list of items.
+  //    No one outside this class can access it directly.
+  final List<CartItem> _items = [];
 
-  // Getter to calculate the total number of items (sum of all quantities)
+  // 3. A public "getter" to let widgets *read* the list of items
+  List<CartItem> get items => _items;
+
+  // 4. A public "getter" to calculate the total number of items
   int get itemCount {
-    return _items.values.fold(0, (sum, item) => sum + item.quantity);
+    int total = 0;
+    for (var item in _items) {
+      total += item.quantity;
+    }
+    return total;
   }
 
-  // Getter to calculate the total amount of the cart
-  double get totalAmount {
-    return _items.values.fold(0.0, (sum, item) => sum + item.totalPrice);
+  // 5. A public "getter" to calculate the total price
+  double get totalPrice {
+    double total = 0.0;
+    for (var item in _items) {
+      total += (item.price * item.quantity);
+    }
+    return total;
   }
 
-  // --- Core Methods ---
+  // 6. The main logic: "Add Item to Cart"
+  void addItem(String id, String name, double price) {
+    // 7. Check if the item is already in the cart
+    var index = _items.indexWhere((item) => item.id == id);
 
-  // 1. Adds a product or increases its quantity
-  void addItem(String productId, String name, double price) {
-    if (_items.containsKey(productId)) {
-      // Item already in cart: increase quantity
-      _items.update(
-        productId,
-            (existingItem) => CartItem(
-          id: existingItem.id,
-          name: existingItem.name,
-          price: existingItem.price,
-          quantity: existingItem.quantity + 1, // <<< Increment quantity
-        ),
-      );
+    if (index != -1) {
+      // 8. If YES: just increase the quantity
+      _items[index].quantity++;
     } else {
-      // New item: add to the map
-      _items.putIfAbsent(
-        productId,
-            () => CartItem(
-          id: productId,
-          name: name,
-          price: price,
-          quantity: 1, // Start with 1
-        ),
-      );
-    }
-    notifyListeners(); // Tell all listening widgets (like CartScreen) to rebuild
-  }
-
-  // 2. Removes a single item or decreases quantity
-  void removeItem(String productId) {
-    if (!_items.containsKey(productId)) {
-      return;
+      // 9. If NO: add it to the list as a new item
+      _items.add(CartItem(id: id, name: name, price: price));
     }
 
-    // Check if we need to decrement or fully remove the item
-    if (_items[productId]!.quantity > 1) {
-      _items.update(
-        productId,
-            (existingItem) => CartItem(
-          id: existingItem.id,
-          name: existingItem.name,
-          price: existingItem.price,
-          quantity: existingItem.quantity - 1, // <<< Decrement quantity
-        ),
-      );
-    } else {
-      // Quantity is 1, so fully remove the item
-      _items.remove(productId);
-    }
+    // 10. CRITICAL: This tells all "listening" widgets to rebuild!
     notifyListeners();
   }
 
-  // 3. Removes an entire product line from the cart
-  void removeProduct(String productId) {
-    _items.remove(productId);
-    notifyListeners();
-  }
-
-  // 4. Clears the entire cart
-  void clearCart() {
-    _items.clear();
-    notifyListeners();
+  // 11. The "Remove Item from Cart" logic
+  void removeItem(String id) {
+    _items.removeWhere((item) => item.id == id);
+    notifyListeners(); // Tell widgets to rebuild
   }
 }

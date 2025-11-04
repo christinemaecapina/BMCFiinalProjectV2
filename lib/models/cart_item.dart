@@ -14,4 +14,5 @@ class CartItem {
   });
 
   // Helper method to calculate the total price for this item
-  double get totalPrice => price * quantity;}
+  double get totalPrice => price * quantity;
+}

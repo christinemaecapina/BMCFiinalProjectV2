@@ -1,107 +1,84 @@
-import 'package:flutter/foundation.dart';
-import 'dart:collection';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:digitalcomicsmanga_app/providers/cart_provider.dart';
 
-// Simple model for an item in the cart
-class CartItem {
-  final String id; // Unique product ID
-  final String name;
-  final double price;
-  int quantity;
+class CartScreen extends StatelessWidget {
+  const CartScreen({super.key});
 
-  CartItem({
-    required this.id,
-    required this.name,
-    required this.price,
-    this.quantity = 1,
-  });
-}
+  @override
+  Widget build(BuildContext context) {
+    // 1. Get the cart. This time, we *want* to listen (default)
+    //    so this screen rebuilds when we remove an item.
+    final cart = Provider.of<CartProvider>(context);
 
-class CartProvider with ChangeNotifier {
-  // A map to store cart items, using the product ID as the key for quick lookup
-  final Map<String, CartItem> _items = {};
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Your Cart'),
+      ),
+      body: Column(
+        children: [
+          // 2. The list of items
+          Expanded(
+            // 3. If cart is empty, show a message
+            child: cart.items.isEmpty
+                ? const Center(child: Text('Your cart is empty.'))
+                : ListView.builder(
+              itemCount: cart.items.length,
+              itemBuilder: (context, index) {
+                final cartItem = cart.items[index];
+                // 4. A ListTile to show item details
+                return ListTile(
+                  leading: CircleAvatar(
+                    // Show a mini-image (or first letter)
+                    child: Text(cartItem.name[0]),
+                  ),
+                  title: Text(cartItem.name),
+                  subtitle: Text('Qty: ${cartItem.quantity}'),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // 5. Total for this item
+                      Text(
+                          '₱${(cartItem.price * cartItem.quantity).toStringAsFixed(2)}'),
+                      // 6. Remove button
+                      IconButton(
+                        icon: const Icon(Icons.delete, color: Colors.red),
+                        onPressed: () {
+                          // 7. Call the removeItem function
+                          cart.removeItem(cartItem.id);
+                        },
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
 
-  // Unmodifiable view of the cart items for external access
-  UnmodifiableMapView<String, CartItem> get items {
-    return UnmodifiableMapView(_items);
-  }
-
-  // Total count of unique items in the cart (for the cart badge/icon)
-  int get itemCount {
-    return _items.length;
-  }
-
-  // Total price of all items in the cart
-  double get totalAmount {
-    double total = 0.0;
-    _items.forEach((key, cartItem) {
-      total += cartItem.price * cartItem.quantity;
-    });
-    return total;
-  }
-
-  // Method to add a product to the cart or increase its quantity
-  void addItem(String productId, String name, double price) {
-    if (_items.containsKey(productId)) {
-      // Product already in cart: increase quantity
-      _items.update(
-        productId,
-            (existingItem) => CartItem(
-          id: existingItem.id,
-          name: existingItem.name,
-          price: existingItem.price,
-          quantity: existingItem.quantity + 1, // Increment quantity
-        ),
-      );
-    } else {
-      // Product not in cart: add new item
-      _items.putIfAbsent(
-        productId,
-            () => CartItem(
-          id: productId,
-          name: name,
-          price: price,
-          quantity: 1, // Start with 1
-        ),
-      );
-    }
-
-    // Notify all listeners (widgets) that the cart has changed
-    notifyListeners();
-  }
-
-  // Method to remove a single unit of an item
-  void removeSingleItem(String productId) {
-    if (!_items.containsKey(productId)) {
-      return;
-    }
-
-    if (_items[productId]!.quantity > 1) {
-      // If quantity is more than 1, just decrement it
-      _items.update(
-        productId,
-            (existingItem) => CartItem(
-          id: existingItem.id,
-          name: existingItem.name,
-          price: existingItem.price,
-          quantity: existingItem.quantity - 1,
-        ),
-      );
-    } else {
-      // If quantity is 1, remove the item entirely
-      _items.remove(productId);
-    }
-    notifyListeners();
-  }
-
-  // Method to remove an item entirely from the cart
-  void removeItem(String productId) {
-    _items.remove(productId);
-    notifyListeners();
-  }
-
-  // Method to clear the entire cart (e.g., after checkout)
-  void clearCart() {
-    _items.clear();
-    notifyListeners();
+          // 8. The Total Price Summary
+          Card(
+            margin: const EdgeInsets.all(16),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Total:',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                  Text(
+                    '₱${cart.totalPrice.toStringAsFixed(2)}',
+                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          // We'll add a "Checkout" button here in a future module
+          const SizedBox(height: 20),
+        ],
+      ),
+    );
   }
 }
