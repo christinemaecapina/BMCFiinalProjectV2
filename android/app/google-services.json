@@ -1,0 +1,68 @@
+{
+  "project_info": {
+    "project_number": "594648259655",
+    "project_id": "digitalcomicsmanga-f199e",
+    "storage_bucket": "digitalcomicsmanga-f199e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:594648259655:android:73622c4f6edc6b8b676562",
+        "android_client_info": {
+          "package_name": "com.example.digitalcomicsmanga_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "594648259655-ijrvo54d15gvqg53f6eoj6a66ir6uig7.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB516OPpkhPKsYJ9sY_1gB45v1-VeokjHM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "594648259655-ijrvo54d15gvqg53f6eoj6a66ir6uig7.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:594648259655:android:85632f6d62ec430a676562",
+        "android_client_info": {
+          "package_name": "digitalcomicsmanga.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "594648259655-ijrvo54d15gvqg53f6eoj6a66ir6uig7.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB516OPpkhPKsYJ9sY_1gB45v1-VeokjHM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "594648259655-ijrvo54d15gvqg53f6eoj6a66ir6uig7.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
